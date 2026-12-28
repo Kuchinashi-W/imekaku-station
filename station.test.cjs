@@ -1,7 +1,7 @@
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const path=require('node:path'),os=require('node:os'),fs=require('node:fs/promises')
-const {background,today,dateKey,readToday,locate}=require('./station.cjs')
+const {background,today,dateKey,readToday,launchRoots,locate}=require('./station.cjs')
 const date='2026-02-03'
 const group={name:'A',date,account:'@test',time:'12:30',drinks:[{recipe:'★青空\n・星\n★黒',character:'青'},{recipe:'★青空'},{recipe:'★月夜'}]}
 async function temp(t){
@@ -74,4 +74,19 @@ test('人数と杯数は独立、過去の印刷履歴は一致して一意の�
   await fs.writeFile(db,JSON.stringify([{...group,reservationCount:'2名4杯'}]))
   assert.equal((await read()).people,2)
   assert.equal((await read()).cups,4)
+})
+test('各アプリを独立したフォルダから起動し、旧版と手動指定にも対応',async t=>{
+  const root=await temp(t)
+  for(const [key,folder,exe] of [['print','cocktail-to-excel','カクテル印刷お助けアプリ.exe'],['glass','cocktail-glass','CocktailGlass.exe'],['display','displayimage','画像ならべ〜るfor探カフェ.exe']]){
+    const dest=path.join(root,'apps',folder)
+    await fs.mkdir(dest,{recursive:true})
+    const file=path.join(dest,exe)
+    const old=path.join(root,exe)
+    await fs.writeFile(file,'')
+    await fs.writeFile(old,'')
+    assert.equal(await locate(key,null,launchRoots(root,key)),file)
+    assert.equal(await locate(key,old,launchRoots(root,key)),old)
+    await fs.unlink(file)
+    assert.equal(await locate(key,null,launchRoots(root,key)),old)
+  }
 })

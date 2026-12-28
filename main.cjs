@@ -2,7 +2,7 @@ const {app,BrowserWindow,ipcMain,dialog,shell,screen,clipboard,Menu}=require('el
 const path=require('node:path')
 const fs=require('node:fs')
 const run=require('node:util').promisify(require('node:child_process').execFile)
-const {title,apps,dateKey,readToday,locate,json}=require('./station.cjs')
+const {title,apps,dateKey,readToday,launchRoots,locate,json}=require('./station.cjs')
 if(!app.requestSingleInstanceLock()){app.quit();return}
 const folder=app.getPath('appData')
 const settings=path.join(app.getPath('userData'),'station.json')
@@ -60,7 +60,7 @@ templateHandler('copyDM',text=>{
 const launching=new Set(),recent=new Map()
 function resolveApp(key){
   if(!Object.hasOwn(apps,key))throw Error('Unknown application')
-  const roots=[base,path.join(base,'apps')]
+  const roots=launchRoots(base,key)
   if(!app.isPackaged){
     const dist=path.resolve(__dirname,'..',apps[key].dir,'dist')
     if(key==='display')roots.push(path.join(dist,'win-unpacked'))

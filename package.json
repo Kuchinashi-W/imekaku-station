@@ -1,14 +1,15 @@
 {
   "name": "imekaku-station",
   "productName": "イメカク作業ツールまとめアプリ",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
     "test": "node --test station.test.cjs",
     "smoke": "electron smoke.cjs",
-    "build:portable": "electron-builder --win portable --x64 --publish never"
+    "build:portable": "electron-builder --win portable --x64 --publish never",
+    "build:zip": "electron-builder --win zip --x64 --publish never"
   },
   "devDependencies": {
     "electron": "43.8.6",
@@ -41,9 +42,10 @@
     ],
     "win": {
       "icon": "assets/station.ico",
-      "executableName": "ImekakuStation",
+      "executableName": "イメカク作業ツールまとめアプリ",
       "signAndEditExecutable": true,
-      "signExecutable": false
+      "signExecutable": false,
+      "artifactName": "ImekakuStation-${version}-Windows-x64.${ext}"
     },
     "portable": {
       "artifactName": "ImekakuStation-${version}.exe"

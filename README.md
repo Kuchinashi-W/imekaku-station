@@ -1,6 +1,14 @@
 # イメカク作業ツールまとめアプリ
 
-[Windows版のダウンロード](https://github.com/Kuchinashi-W/imekaku-station/releases/latest) から `ImekakuStation-0.1.0.exe` を保存して開きます。起動用の3アプリは別途必要です。同じフォルダ、またはその中の `apps` フォルダに3つのexeを置くと自動検出します。
+[Windows版のダウンロード](https://github.com/Kuchinashi-W/imekaku-station/releases/latest) から `ImekakuStation-0.1.1-Windows-x64.zip` をすべて展開して「イメカク作業ツールまとめアプリ.exe」を開きます。起動用の3アプリは別配布です。毎回の自己展開はありません。
+
+各アプリの Windows-x64.zip の中身を、まとめアプリのexeから見て次の場所に置くと自動検出します。
+
+- カクテル印刷お助けアプリは `apps/cocktail-to-excel`
+- グラス作成画像帳は `apps/cocktail-glass`
+- 画像ならべ〜るfor探カフェは `apps/displayimage`
+
+更新するアプリだけを終了し、対象フォルダに個別ZIPの中身を上書きしてください。まとめアプリの更新先はまとめアプリのexeがあるフォルダです。既存の apps、backups、glass-link は削除しないでください。以前の単体exeを手動指定している場合は「アプリ設定」で「自動検出」を押します。従来の同じフォルダや apps 直下の単体exeにも対応しています。
 
 ## 初めて使うとき
 
@@ -35,6 +43,6 @@
 
 ## 開発用
 
-Windows版の作成は `npm run build:portable` です。
+展開版の作成は `npm run build:zip` です。
 
 `npm ci` の後で `npm start` を実行します。テストは `npm test` と `npm run smoke` です。開発環境では隣の3アプリの dist フォルダも起動先の検索対象です。

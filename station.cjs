@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto')
 const title='イメカク作業ツールまとめアプリ'
 const apps={
  print:{name:'カクテル印刷お助けアプリ',dir:'cocktail-to-excel',pattern:/^(?:CocktailPrintHelper|CocktailRecords)-(\d+\.\d+\.\d+)\.exe$/i},
- glass:{name:'グラス作成画像帳',legacyFile:'グラス画像帳.exe',dir:'cocktail-glass',pattern:/^CocktailGlass-(\d+\.\d+\.\d+)\.exe$/i},
+ glass:{unpacked:'CocktailGlass.exe',name:'グラス作成画像帳',legacyFile:'グラス画像帳.exe',dir:'cocktail-glass',pattern:/^CocktailGlass-(\d+\.\d+\.\d+)\.exe$/i},
  display:{name:'画像ならべ〜るfor探カフェ',dir:'displayimage',pattern:/^(?:画像ならべ〜るfor探カフェ|displayimage|GazoNaraberu)(?:-(\d+\.\d+\.\d+)(?:-Windows-x64)?)?\.exe$/i}
 }
 const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
@@ -115,17 +115,21 @@ async function readToday(root,date){
   await fillCounts(root,date,byName)
   return {rows:today([...byName.values()],date),warning}
 }
+function launchRoots(base,key){
+  const folder=path.join(base,'apps')
+  return [path.join(folder,apps[key].dir),base,folder]
+}
 async function locate(key,custom,roots){
   if(!Object.hasOwn(apps,key))throw Error('unknown app')
   const {name,pattern}=apps[key]
   if(custom)return (await fs.stat(custom).catch(()=>null))?.isFile()?custom:''
   for(const dir of roots){
     const names=await fs.readdir(dir,{withFileTypes:true}).catch(()=>[])
-    const candidates=names.filter(f=>f.isFile()&&(pattern.test(f.name)||f.name===name+'.exe'||f.name===apps[key].legacyFile))
-    const version=f=>f.name===name+'.exe'?'9999':f.name.match(pattern)?.[1]||'0'
+    const candidates=names.filter(f=>f.isFile()&&(pattern.test(f.name)||f.name===name+'.exe'||f.name===apps[key].unpacked||f.name===apps[key].legacyFile))
+    const version=f=>f.name===(apps[key].unpacked||name+'.exe')?'9999':f.name.match(pattern)?.[1]||'0'
     candidates.sort((a,b)=>version(b).localeCompare(version(a),'en',{numeric:true}))
     if(candidates.length)return path.join(dir,candidates[0].name)
   }
   return ''
 }
-module.exports={title,apps,dateKey,background,today,readToday,locate,json}
+module.exports={title,apps,dateKey,background,today,readToday,launchRoots,locate,json}
