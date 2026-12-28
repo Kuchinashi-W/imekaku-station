@@ -1,0 +1,42 @@
+#floor{scroll-margin-top:60px;background:white;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.floor-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.floor-info{grid-column:span 4;display:flex;flex-direction:column;align-items:flex-start;font-size:12px;justify-content:center;overflow-wrap:anywhere;padding:0 4px;color:#42615b}
+.floor-info b{font-size:15px;color:var(--ink)}
+.rail{grid-column:1/-1;background:#d5b87f;height:4px;border-radius:6px;margin:2px 0}
+.place{flex-direction:column;min-width:0;gap:1px;font-size:12px;padding:5px 1px;line-height:1.35;overflow-wrap:anywhere;justify-content:flex-start;min-height:69px}
+.place span{font-size:12px;font-weight:500}
+.place b{font-size:14px}
+.place.table{grid-column:span 2}
+.table strong{font-size:14px}
+.free{border-style:dashed;background:#fbfbf7;color:#657970}
+.free b{font-size:12px;margin:auto}
+.taken{background:#e2f1ea;border-color:#b1d4c8}
+.place.active{background:var(--green);color:white;border-color:var(--green)}
+.place.active:hover{background:#074c42}
+.place:disabled{cursor:not-allowed}
+.floor-info .assign{margin-top:5px;color:#085e51;background:#f4fbf6;font-size:13px;padding:6px 12px}
+.place.free:disabled{cursor:default;opacity:1}
+.guest{display:flex;flex-direction:column}
+.guest small{font-weight:600;color:var(--green)}
+article{scroll-margin-top:100px}
+article.current{outline:2px solid var(--green);outline-offset:-2px}
+article.current .reservation{background:#d8efe5}
+@media(max-width:550px){
+.floor-grid{gap:3px}
+.floor-info{grid-column:1/-1}
+.place.table{grid-column:span 4}
+.place b,.place span,.place strong{font-size:11px}
+.table strong{font-size:14px}
+#floor{padding:6px}
+.reservation{gap:4px;padding-inline:4px}
+.assign{padding:5px}
+.toggle{gap:4px}
+.toggle>small{display:none}
+}
+.toggle[aria-expanded=false]{flex-wrap:nowrap}
+.toggle[aria-expanded=false]::before,.toggle time{flex-shrink:0}
+.toggle[aria-expanded=false] .guest{max-width:42%}
+.toggle[aria-expanded=false]>small{max-width:18%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.genre-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#40655e}
+.toggle[aria-expanded=true] .genre-summary{display:none}
+@media(max-width:610px){.toggle[aria-expanded=false]>small{display:none}}

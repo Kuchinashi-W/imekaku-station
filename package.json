@@ -1,0 +1,52 @@
+{
+  "name": "imekaku-station",
+  "productName": "イメカク作業ツールまとめアプリ",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test station.test.cjs",
+    "smoke": "electron smoke.cjs",
+    "build:portable": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "43.8.6",
+    "electron-builder": "26.18.0"
+  },
+  "description": "イメージカクテルの作業アプリ起動・当日予約・座席管理",
+  "author": "Kuchinashi-W",
+  "build": {
+    "appId": "jp.kuchinashi.imekaku.station",
+    "productName": "イメカク作業ツールまとめアプリ",
+    "files": [
+      "main.cjs",
+      "station.cjs",
+      "preload.cjs",
+      "focus.ps1",
+      "index.html",
+      "app.js",
+      "dm.js",
+      "seats.js",
+      "seats.css",
+      "style.css",
+      "editor.html",
+      "editor.css",
+      "editor.js",
+      "editor-start.js",
+      "assets/**"
+    ],
+    "asarUnpack": [
+      "focus.ps1"
+    ],
+    "win": {
+      "icon": "assets/station.ico",
+      "executableName": "ImekakuStation",
+      "signAndEditExecutable": true,
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "ImekakuStation-${version}.exe"
+    }
+  }
+}

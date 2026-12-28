@@ -1,0 +1,77 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const path=require('node:path'),os=require('node:os'),fs=require('node:fs/promises')
+const {background,today,dateKey,readToday,locate}=require('./station.cjs')
+const date='2026-02-03'
+const group={name:'A',date,account:'@test',time:'12:30',drinks:[{recipe:'★青空\n・星\n★黒',character:'青'},{recipe:'★青空'},{recipe:'★月夜'}]}
+async function temp(t){
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'cafe-test-'))
+  t.after(()=>fs.rm(root,{recursive:true,force:true}))
+  return root
+}
+test('最初の★のみを表示し、名前の中黒や続く文字を保持',()=>{
+  assert.equal(background('ジュース 20ml\r\n　★背景画像：月・星\r\n・赤\r\n★飾り'),'月・星')
+  assert.equal(background('★背景：\n洋館\n★飾り'),'洋館')
+  assert.equal(background('★夜空★金の縁'),'夜空')
+  assert.equal(background('★印刷用紙\n★カクテル説明'),'')
+  assert.equal(background('★\n・赤い縁\n★飾り'),'')
+  assert.equal(background('☆飾り\n★海辺'),'海辺')
+})
+test('ローカル日付で抽出し、時刻順に並べる',()=>{
+  assert.equal(dateKey(new Date(2026,1,3,0,1)),date)
+  const list=today([group,{...group,date:'2026-02-04'}, {...group,time:'9:00'}, {...group,time:''}],date)
+  assert.deepEqual(list.map(g=>g.time),['9:00','12:30',''])
+  assert.deepEqual(today([group],'2026-02-04'),[])
+})
+test('同じ背景も各杯に表示し、レシピの修正後も提供済みを引き継ぐ',()=>{
+  const [g]=today([group],date)
+  assert.deepEqual(g.items.map(x=>x.background),['青空','青空','月夜'])
+  assert.equal(g.id,today([{...group,drinks:[{recipe:'★森'}]}],date)[0].id)
+  assert.deepEqual(today([{date,name:'a'}],date)[0].items,[])
+  assert.equal(today([{date,name:'b',glassNotes:['★海']}],date)[0].items[0].background,'海')
+})
+test('各杯のジャンルを優先し、旧版の複数ジャンルは特定できる場合のみ割り当てる',()=>{
+  const [g]=today([{...group,genres:['星','森'],drinks:[{genre:'星',character:'A'},{description:'森\n人物B\nカクテル説明'},{character:'C'}]}],date)
+  assert.deepEqual(g.items.map(d=>d.genre),['星','森',''])
+  assert.equal(g.shared,'星 / 森')
+})
+test('取り込み前後で重複せず元ファイルを変更しない',async t=>{
+  const root=await temp(t)
+  await fs.mkdir(path.join(root,'CocktailGlass'))
+  await fs.writeFile(path.join(root,'CocktailGlassLink.json'),JSON.stringify({enabled:true,folder:root}))
+  const db=path.join(root,'CocktailGlass','groups.json')
+  await fs.writeFile(db,JSON.stringify([group]))
+  const key=path.join(root,'cocktail-glass-123-00000000-0000-0000-0000-000000000000')
+  await fs.writeFile(key+'.json',JSON.stringify(group))
+  await fs.writeFile(key+'.photo',JSON.stringify({...group,name:'B'})+'\nIMAGE')
+  await fs.writeFile(key+'.manual',JSON.stringify({...group,replace:true,drinks:[{recipe:'★洋館'}]}))
+  const {rows}=await readToday(root,date)
+  assert.equal(rows.length,2)
+  assert.equal(rows[0].items[0].background,'洋館')
+  assert.equal(await fs.readFile(db,'utf8'),JSON.stringify([group]))
+  assert.equal((await fs.readdir(root)).length,5)
+})
+test('バージョン順と明示的な起動先を優先する',async t=>{
+  const root=await temp(t)
+  for(const file of ['CocktailGlass-0.1.9.exe','CocktailGlass-0.1.12.exe','displayimage-0.4.0-Windows-x64.exe','画像ならべ〜るfor探カフェ.exe'])await fs.writeFile(path.join(root,file),'')
+  assert.equal(path.basename(await locate('glass',null,[root])),'CocktailGlass-0.1.12.exe')
+  assert.equal(path.basename(await locate('display',null,[root])),'画像ならべ〜るfor探カフェ.exe')
+  assert.equal(await locate('glass',path.join(root,'gone.exe'),[root]),'')
+})
+test('人数と杯数は独立、過去の印刷履歴は一致して一意のときだけ補完',async t=>{
+  const root=await temp(t)
+  for(const dir of ['CocktailGlass','cocktail-to-excel'])await fs.mkdir(path.join(root,dir))
+  const db=path.join(root,'CocktailGlass','groups.json')
+  const history=path.join(root,'cocktail-to-excel','recent-exports.json')
+  const row=['2026年2月3日','12:30','２／３','A','@test']
+  await fs.writeFile(db,JSON.stringify([group]))
+  const read=async()=> (await readToday(root,date)).rows[0]
+  assert.equal((await read()).people,null)
+  await fs.writeFile(history,JSON.stringify([{records:[row,row]}]))
+  assert.equal((await read()).people,2)
+  await fs.writeFile(history,JSON.stringify([{records:[row,row.with(2,'3/3')]}]))
+  assert.equal((await read()).people,null)
+  await fs.writeFile(db,JSON.stringify([{...group,reservationCount:'2名4杯'}]))
+  assert.equal((await read()).people,2)
+  assert.equal((await read()).cups,4)
+})

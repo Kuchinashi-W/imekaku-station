@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+<title>イメカク作業ツールまとめアプリ</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="seats.css">
+<script defer src="seats.js"></script>
+<script defer src="app.js"></script>
+<script defer src="dm.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<svg class="mark" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="21" cy="21" r="17"/><path d="M34 33l13 13" stroke-width="5"/><path d="M11 15h20L21 25zM21 25v5m-5 0h10M40 4v9m-4.5-4.5h9"/></svg>
+<h1>イメカク作業ツールまとめアプリ</h1><h2 class="small-only">本日の予約</h2>
+<div class="day"><b id="date"></b><time id="clock"></time></div>
+<button id="settings"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>アプリ設定</button>
+<button id="pin" class="small-only" aria-pressed="true" title="ほかのウィンドウより手前に固定"><svg viewBox="0 0 24 24"><path d="M7 3h10l-2 2v6l4 4H5l4-4V5zM12 15v7"/></svg><span>最前面</span></button>
+</div></header>
+<main class="wrap">
+<div class="guide"><b>クリックすると各アプリが開きます。</b><span>印刷・送信・背景の切り替えは自動では行われません。</span></div>
+<nav aria-label="作業の流れ">
+<button data-app="print"><img src="assets/print.png" alt=""><span><small>01　転記</small><b>説明文を<wbr>Excel,Wordに<wbr>自動でまとめて貼り付け</b><em>カクテル印刷お助けアプリ</em></span></button>
+<button data-app="glass"><img src="assets/glass.png" alt=""><span><small>02　グラス作成</small><b>グラス作成画像帳</b><em>グラス作成時のお助けアプリ</em></span></button>
+<button data-app="display"><img src="assets/display.png" alt=""><span><small>03　提供</small><b>背景画像を表示</b><em>画像ならべ〜るfor探カフェ</em></span></button>
+</nav>
+<button id="dm-open"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 7 9-7"/></svg><span><b>DMテンプレート</b><small>定型文を登録・書き換えてコピー</small></span><span aria-hidden="true">›</span></button>
+<div class="heading summary"><div id="totals"></div><button class="small-only" id="fold">すべて閉じる</button><button id="board"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="10" y="10" width="8" height="7" rx="1"/></svg>本日の予約を開く</button></div>
+<div id="warning" role="status"></div>
+<section id="floor" hidden aria-label="座席表"></section>
+<section id="list" aria-label="本日の予約と背景画像">
+<div class="head grid"><span>予約名</span><span>ジャンル</span><span>キャラクター名</span><span>背景画像</span></div>
+<div id="groups"></div>
+<div id="empty" hidden><svg viewBox="0 0 64 64"><rect x="9" y="13" width="46" height="42" rx="6"/><path d="M9 25h46M21 8v10M43 8v10M24 39l5 5 11-12"/></svg><b>本日の予約はありません</b><p>印刷アプリで予約文を抽出して画像帳に連携すると、ここに表示されます。</p></div>
+</section>
+<footer><span>各杯の作り方にある最初の「★」を表示</span><button id="refresh">自動更新中　↻ 今すぐ更新</button></footer>
+</main>
+<dialog id="dm" aria-labelledby="dm-heading">
+<div class="heading"><h2 id="dm-heading">DMテンプレート</h2><button id="dm-close">閉じる ×</button></div>
+<div id="dm-use">
+<div class="dm-line"><select id="dm-list" aria-label="テンプレートを選択"></select><button id="dm-new">＋ 新規登録</button><button id="dm-edit">原文を編集</button></div>
+<p>宛名などを自由に書き換えてください。登録した原文は変わりません。</p>
+</div>
+<div id="dm-register" hidden><label for="dm-name">テンプレート名</label><input id="dm-name" placeholder="例　予約のご案内" maxlength="100" autocomplete="off"></div>
+<label id="dm-label" for="dm-body">コピーする文面</label>
+<textarea id="dm-body" placeholder="ここにDMの文章を入力してください"></textarea>
+<div class="dm-line" id="dm-copy-actions"><button id="dm-reset">原文に戻す</button><button class="primary" id="dm-copy">文面をコピー</button></div>
+<div class="dm-line" id="dm-save-actions" hidden><button id="dm-delete">削除</button><button id="dm-back">キャンセル</button><button class="primary" id="dm-save">登録する</button></div>
+<p id="dm-status" role="status"></p>
+</dialog>
+<dialog id="prefs"><form method="dialog"><div class="heading"><h2>アプリ設定</h2><button>閉じる ×</button></div></form>
+<p>ボタンを押したときに開くアプリを設定できます。場所が変わった場合は、対応する exe を選んでください。</p>
+<div id="files"></div></dialog>
+<div role="status" id="message" hidden></div>
+</body></html>
