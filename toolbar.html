@@ -6,7 +6,10 @@
 <link rel="stylesheet" href="toolbar.css">
 <script defer src="toolbar.js"></script>
 </head><body>
-<div title="ドラッグして移動" aria-label="移動用ハンドル">⠿</div>
-<button id="expand" title="クリックして本日の予約を開く">本日の予約 <span>確認中</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
+<button id="expand" title="クリックで予約一覧を開く／長押しして移動">
+<svg class="calendar" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-8 8 3 3 5-5"/></svg>
+本日の予約 <span>確認中</span>
+<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+</button>
 <button id="hide" title="最前面を解除してしまう" aria-label="最前面を解除してしまう">×</button>
 </body></html>

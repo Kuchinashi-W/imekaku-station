@@ -1,10 +1,3 @@
-if(small){
-  const quick=$('#dm-open')
-  quick.id='dm-quick'
-  quick.querySelector('small').remove()
-  quick.lastElementChild.remove()
-  $('#pin').before(quick)
-}
 {
   const modal=$('#dm'),list=$('#dm-list'),nameField=$('#dm-name'),body=$('#dm-body')
   let templates=[],current,editing=false,original=null,baseline='',busy=false
@@ -47,7 +40,7 @@ if(small){
     body.value=''
     nameField.value=''
   }
-  $('#dm-open, #dm-quick').onclick=async()=>{
+  $('#dm-open').onclick=async()=>{
     templates=await api.templates()
     modal.showModal()
     selectTemplate(current?.id)

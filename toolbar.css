@@ -1,12 +1,18 @@
-body{margin:0;display:flex;height:100vh;overflow:hidden;background:#103f3c;color:white;font:600 14px "Yu Gothic UI",Meiryo,sans-serif;box-shadow:inset 0 -2px #c9a763}
-div,button{display:flex;align-items:center;justify-content:center}
-div{app-region:drag;width:29px;color:#a1c7bb;font-size:21px;cursor:move}
-button{background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
-button:hover{background:#215a53}
-button:focus-visible{outline:2px solid #f7dc9e;outline-offset:-3px}
-#expand{flex:1;gap:9px;white-space:nowrap}
-span{padding:3px 7px;border-radius:12px;background:#f7dc9e;color:#443820;font-size:12px}
-span.done{background:#d0ede3;color:#103f3c}
-svg{width:15px;fill:none;stroke:currentColor;stroke-width:2}
-#hide{width:32px;font-size:19px;font-weight:400}
-#hide:hover{background:#a63737}
+body{margin:0;display:flex;height:100vh;overflow:hidden;background:#20484e;color:#f0f6f4;font:700 16px "Yu Gothic UI",Meiryo,sans-serif;user-select:none}
+button{display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+button:hover{background:#2a565b}
+button:focus-visible{outline:2px solid #a0d4c6;outline-offset:-4px}
+#expand{flex:1;gap:10px;white-space:nowrap;touch-action:none}
+#expand>*{pointer-events:none}
+span{padding:4px 10px;border-radius:15px;background:#baddd1;color:#183f41;font-size:13px}
+span.done{background:#365d61;color:#e0eeea}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.calendar{width:23px;color:#a8d9ca}
+.arrow{width:15px;color:#c2d9d7}
+#hide{width:35px;font-size:21px;font-weight:400;color:#d2e3e2;position:relative}
+#hide:before{content:"";position:absolute;left:0;height:48%;width:1px;background:#ffffff35}
+#hide:hover{background:#714950;color:white}
+#expand.moving{cursor:grabbing;background:#386960}
+#expand.moving span{background:#1a4141;color:#e1f2eb}
+#expand.moving .arrow{transform:rotate(180deg)}
+body:after{content:"";position:fixed;inset:0;box-shadow:inset 0 0 0 1px #79a49e,inset 4px 0 #90c7b8;pointer-events:none}
