@@ -8,7 +8,8 @@ const folder=app.getPath('appData')
 const settings=path.join(app.getPath('userData'),'station.json')
 const base=process.env.PORTABLE_EXECUTABLE_DIR||(app.isPackaged?path.dirname(process.execPath):__dirname)
 let home,board,options,live,last='',loading
-let pinned=true,quitting=false
+let pinned=true,quitting=false,keepOpen=false
+let toolbar,collapseTimer,barOrigin
 function reveal(win){
   if(!win||win.isDestroyed())return
   if(win.isMinimized())win.restore()
@@ -114,11 +115,11 @@ ipcMain.handle('launch',async(_,key)=>{
   }finally{launching.delete(key)}
 })
 function publish(){
-  const snapshot={...live,seats:options.seats,served:options.served,top:pinned}
+  const snapshot={...live,seats:options.seats,served:options.served,top:pinned,keepOpen}
   const value=JSON.stringify(snapshot)
   if(value!==last){
     last=value
-    for(const win of [home,board])if(win&&!win.isDestroyed())win.webContents.send('state',snapshot)
+    for(const win of [home,board,toolbar])if(win&&!win.isDestroyed())win.webContents.send('state',snapshot)
   }
   return snapshot
 }
@@ -184,7 +185,7 @@ function makeWindow(small){
   const y=area.y+Math.min(18,area.height-height)
   const win=new BrowserWindow({title:small?'本日の予約 ｜ '+title:title,icon:path.join(__dirname,'assets','station.png'),autoHideMenuBar:true,backgroundColor:'#f5f4ee',
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,nodeIntegration:false,contextIsolation:true},
-    width,height,minWidth:small?390:440,minHeight:300,x:Math.max(area.x,x),y,
+    show:!small,width,height,minWidth:small?390:440,minHeight:300,x:Math.max(area.x,x),y,
     alwaysOnTop:small&&pinned})
   win.removeMenu()
   win.webContents.on('context-menu',(_,p)=>{
@@ -203,13 +204,73 @@ function makeWindow(small){
   win.loadFile('index.html',{query:{mode:small?'board':'home'}})
   return win
 }
+function collapseBoard(){
+  if(!pinned||keepOpen||editor||quitting||!board||!toolbar)return
+  const bounds=board.getBounds()
+  const area=screen.getDisplayMatching(bounds).workArea
+  const [w,h]=toolbar.getSize()
+  const right=bounds.x+bounds.width/2>=area.x+area.width/2
+  toolbar.setPosition(
+    Math.max(area.x,Math.min(bounds.x+(right?bounds.width-w:0),area.x+area.width-w)),
+    Math.max(area.y,Math.min(bounds.y,area.y+area.height-h)))
+  barOrigin=toolbar.getBounds()
+  board.hide()
+  toolbar.showInactive()
+}
+function expandBoard(){
+  clearTimeout(collapseTimer)
+  if(editor)return reveal(editor)
+  if(toolbar.isVisible()){
+    const bar=toolbar.getBounds()
+    toolbar.hide()
+    if(barOrigin&&(bar.x!==barOrigin.x||bar.y!==barOrigin.y)&&!board.isMaximized()){
+      const area=screen.getDisplayMatching(bar).workArea
+      const [w,h]=board.getSize()
+      const right=bar.x+bar.width/2>=area.x+area.width/2
+      board.setBounds({
+        x:Math.max(area.x,Math.min(bar.x+(right?bar.width-w:0),area.x+area.width-w)),
+        y:Math.max(area.y,Math.min(bar.y,area.y+area.height-h)),
+        width:Math.min(w,area.width),height:Math.min(h,area.height)
+      })
+    }
+  }
+  reveal(board)
+}
+function createToolbar(){
+  const win=new BrowserWindow({width:272,height:42,frame:false,show:false,resizable:false,
+    minimizable:false,maximizable:false,fullscreenable:false,alwaysOnTop:true,skipTaskbar:true,
+    backgroundColor:'#103f3c',title:'本日の予約',webPreferences:{
+      preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true}})
+  win.webContents.on('will-navigate',e=>e.preventDefault())
+  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
+  win.on('close',event=>{
+    if(quitting||home.isDestroyed())return
+    event.preventDefault()
+    board.close()
+  })
+  win.on('closed',()=>{toolbar=null})
+  win.loadFile('toolbar.html')
+  return win
+}
 function showBoard(){
-  if(board)return reveal(board)
+  if(board)return expandBoard()
   board=makeWindow(true)
+  toolbar=createToolbar()
+  toolbar.webContents.once('did-finish-load',()=>{if(!board?.isVisible())collapseBoard()})
+  board.on('focus',()=>clearTimeout(collapseTimer))
+  board.on('blur',()=>{
+    clearTimeout(collapseTimer)
+    collapseTimer=setTimeout(()=>{
+      if(board?.isVisible()&&!board.isFocused()&&!board.isMinimized())collapseBoard()
+    },180)
+  })
   board.on('close',event=>{
     if(quitting||home.isDestroyed())return
     // Keep the open group, scroll position and unfinished DM in this window.
     event.preventDefault()
+    clearTimeout(collapseTimer)
+    toolbar?.hide()
+    keepOpen=false
     pinned=false
     board.setAlwaysOnTop(false)
     board.hide()
@@ -218,7 +279,15 @@ function showBoard(){
   board.on('closed',()=>{board=null})
 }
 ipcMain.handle('board',showBoard)
+ipcMain.handle('hideToolbar',event=>{
+  if(event.sender===toolbar?.webContents)board.close()
+})
+ipcMain.handle('keepOpen',event=>{
+  if(event.sender===board?.webContents&&pinned)keepOpen=!keepOpen
+  return publish()
+})
 ipcMain.handle('pin',()=>{
+  keepOpen=false
   pinned=!pinned
   board?.setAlwaysOnTop(pinned)
   return publish()

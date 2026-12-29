@@ -49,6 +49,7 @@ function paths(data){
 }
 $('#settings').onclick=async()=>{paths(await api.paths());$('#prefs').showModal()}
 $('#board').onclick=()=>api.board()
+$('#keep-open').onclick=async()=>render(await api.keepOpen())
 $('#pin').onclick=async()=>render(await api.pin())
 $('#refresh').onclick=async()=>{render(await api.refresh());notify('予約一覧を更新しました。')}
 const expanded=new Set()
@@ -139,6 +140,9 @@ function render(data){
   $('#totals').replaceChildren(el('b',(small?'':'本日の予約　')+rows.length+'組'),el('span','未提供 '+(rows.length-done)+'組'))
   if(!small)return
   if(date!==foldDate){autoOpened=null;selectedId=null;expanded.clear();foldDate=date}
+  $('#keep-open').hidden=!top
+  $('#keep-open').setAttribute('aria-pressed',String(!!data.keepOpen))
+  $('#keep-open').textContent=data.keepOpen?'✓ 固定中・解除':'大きいまま固定'
   $('#pin').setAttribute('aria-pressed',String(top))
   $('#pin span').textContent=top?'最前面 ON':'最前面 OFF'
   $('#warning').textContent=warning

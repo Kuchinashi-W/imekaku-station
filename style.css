@@ -208,3 +208,8 @@ nav [data-app="print"] b{text-wrap:balance;word-break:keep-all;overflow-wrap:any
 .place.seat-done.active,.ed-tile.seat-done.chosen{box-shadow:inset 0 0 0 2px #12675a;border-color:#12675a}
 .done-tag{display:inline-block;background:#4b5670;color:white;border-radius:4px;padding:1px 3px;font-size:11px;font-weight:700;line-height:1.35;margin-top:2px}
 @media(max-width:550px){.done-tag{font-size:10px;padding-inline:0;width:100%}}
+.small .summary{flex-wrap:wrap;gap:6px}
+.small #keep-open{margin-left:auto;padding:6px 10px;font-size:13px;color:#15584e}
+.small #keep-open[aria-pressed=true]{background:#12675a;color:white;border-color:#12675a}
+.small #keep-open[hidden]{display:none!important}
+@media(max-width:480px){.small #keep-open,.small #fold{font-size:12px;padding:5px}.small #totals{font-size:12px}}

@@ -1,7 +1,7 @@
 {
   "name": "imekaku-station",
   "productName": "イメカク作業ツールまとめアプリ",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "main": "main.cjs",
   "scripts": {
@@ -28,6 +28,9 @@
       "index.html",
       "app.js",
       "dm.js",
+      "toolbar.html",
+      "toolbar.js",
+      "toolbar.css",
       "seats.js",
       "seats.css",
       "style.css",
