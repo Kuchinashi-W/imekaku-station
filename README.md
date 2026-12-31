@@ -1,6 +1,6 @@
 # イメカク作業ツールまとめアプリ
 
-[Windows版のダウンロード](https://github.com/Kuchinashi-W/imekaku-station/releases/latest) から `ImekakuStation-0.1.3-Windows-x64.zip` をすべて展開して「イメカク作業ツールまとめアプリ.exe」を開きます。起動用の3アプリは別配布です。毎回の自己展開はありません。
+[Windows版のダウンロード](https://github.com/Kuchinashi-W/imekaku-station/releases/latest) から `ImekakuStation-0.1.4-Windows-x64.zip` をすべて展開して「イメカク作業ツールまとめアプリ.exe」を開きます。起動用の3アプリは別配布です。毎回の自己展開はありません。
 
 各アプリの Windows-x64.zip の中身を、まとめアプリのexeから見て次の場所に置くと自動検出します。
 

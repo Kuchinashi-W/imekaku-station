@@ -39,3 +39,13 @@ test('印刷アプリの旧exeにも対応し、併存時は新しい名称を�
   await fs.writeFile(current,'')
   assert.equal(await locate('print',null,[root]),current)
 })
+test('手動指定の旧印刷exeが消えた場合のみ同じフォルダの改名版へ引き継ぐ',async t=>{
+  const root=await temp(t)
+  const old=path.join(root,'カクテル印刷お助けアプリ.exe')
+  const current=path.join(root,'イメカク印刷お助けアプリ.exe')
+  await fs.writeFile(current,'')
+  assert.equal(await locate('print',old,[]),current)
+  assert.equal(await locate('print',path.join(root,'missing.exe'),[root]),'')
+  await fs.writeFile(old,'')
+  assert.equal(await locate('print',old,[]),old)
+})

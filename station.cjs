@@ -10,7 +10,7 @@ async function json(file,fallback){
   try{return JSON.parse(await fs.readFile(file,'utf8'))}
   catch(e){if(e.code==='ENOENT')return fallback;throw e}
 }
-// Older glass book versions omit reservationCount. Never match on a name alone.
+
 function launchRoots(base,key){
   const folder=path.join(base,'apps')
   return [path.join(folder,apps[key].dir),base,folder]
@@ -18,7 +18,14 @@ function launchRoots(base,key){
 async function locate(key,custom,roots){
   if(!Object.hasOwn(apps,key))throw Error('unknown app')
   const {name,pattern}=apps[key]
-  if(custom)return (await fs.stat(custom).catch(()=>null))?.isFile()?custom:''
+  if(custom){
+    if((await fs.stat(custom).catch(()=>null))?.isFile())return custom
+    if(key==='print'&&path.basename(custom)===apps.print.legacyFile){
+      const renamed=path.join(path.dirname(custom),name+'.exe')
+      if((await fs.stat(renamed).catch(()=>null))?.isFile())return renamed
+    }
+    return ''
+  }
   for(const dir of roots){
     const names=await fs.readdir(dir,{withFileTypes:true}).catch(()=>[])
     const candidates=names.filter(f=>f.isFile()&&(pattern.test(f.name)||f.name===name+'.exe'||f.name===apps[key].unpacked||f.name===apps[key].legacyFile))
